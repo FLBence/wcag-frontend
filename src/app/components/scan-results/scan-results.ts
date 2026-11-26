@@ -12,6 +12,9 @@ import { finalize } from 'rxjs';
  *
  * A komponens lekéri a vizsgálati eredményeket, kezeli azok megjelenítését és súlyosság szerinti összesítését, valamint
  * lehetőséget biztosít az egyes hibákhoz tartozó AI alapú javítási javaslatok lekérésére és megtekintésére.
+ *
+ * A getCountByLevel, getPercentage, getSeverityBadgeClass megvalósítása, valamint a filteres szűrések logikája saját elképzelés alapján,
+ * mesterséges intelligencia közreműködéssel továbbfejlesztett metódusok.
  */
 @Component({
   imports: [NgClass],
@@ -34,6 +37,39 @@ export class ScanResults implements OnInit {
   protected loadingSuggestionId = signal<number | null>(null);
   protected suggestion = signal<AiSuggestionDto | null>(null);
   protected suggestionError = signal<string | null>(null);
+  protected selectedSeverity = signal<ErrorLevel | null>(null);
+
+  protected readonly severityCards: {
+    level: ErrorLevel;
+    label: string;
+    border: string;
+    badge: string;
+  }[] = [
+    {
+      level: 'CRITICAL',
+      label: 'Kritikus',
+      border: 'border-l-red-600 dark:border-l-red-500',
+      badge: 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/60',
+    },
+    {
+      level: 'SERIOUS',
+      label: 'Súlyos',
+      border: 'border-l-orange-500 dark:border-l-orange-400',
+      badge: 'text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-950/60',
+    },
+    {
+      level: 'MODERATE',
+      label: 'Közepes',
+      border: 'border-l-yellow-400 dark:border-l-yellow-400',
+      badge: 'text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-950/60',
+    },
+    {
+      level: 'MINOR',
+      label: 'Enyhe',
+      border: 'border-l-blue-500 dark:border-l-blue-400',
+      badge: 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60',
+    },
+  ];
 
   /*
    * A komponens inicializálásakor kiolvassa a vizsgálat azonosítóját
@@ -79,10 +115,10 @@ export class ScanResults implements OnInit {
   onTableScroll(event: any): void {
     const element = event.target;
     const isAtBottom = element.scrollHeight - element.scrollTop <= element.clientHeight + 20;
+    const filtered = this.filteredResults;
 
-    if (isAtBottom && this.scanResult.length < this.allScanResults.length) {
-      const nextBatchSize = this.scanResult.length + this.pageSize();
-      this.scanResult = this.allScanResults.slice(0, nextBatchSize);
+    if (isAtBottom && this.scanResult.length < filtered.length) {
+      this.scanResult = filtered.slice(0, this.scanResult.length + this.pageSize());
     }
   }
 
@@ -95,8 +131,6 @@ export class ScanResults implements OnInit {
 
   /*
    * Az adott súlyossági szinthez tartozó hibák számának meghatározása.
-   * A getCountByLevel, getPercentage, getSeverityBadgeClass megvalósítása során saját elképzelés alapján,
-   *  mesterséges intelligencia közreműködéssel továbbfejlesztett metódusok, az alkalmazás egységes dizájnjának megtartása érdekében.
    */
   getCountByLevel(level: ErrorLevel): number {
     return this.allScanResults.filter(
@@ -130,6 +164,40 @@ export class ScanResults implements OnInit {
       default:
         return 'bg-gray-100 text-gray-800 border border-gray-200';
     }
+  }
+
+  /*
+   * A kiválasztott súlyossági szintnek megfelelő hibák listája.
+   * Ha nincs kiválasztott szint, az összes hibát adja vissza.
+   */
+  protected get filteredResults(): ScanResultResponseDto[] {
+    const level = this.selectedSeverity();
+    return level
+      ? this.allScanResults.filter((r) => r.errorLevel?.toUpperCase() === level.toUpperCase())
+      : this.allScanResults;
+  }
+
+  /*
+   * Súlyossági szint szerinti szűrés be- és kikapcsolása.
+   * Ugyanarra a szintre kattintva a szűrő megszűnik.
+   */
+  protected toggleSeverity(level: ErrorLevel): void {
+    this.selectedSeverity.update((current) => (current === level ? null : level));
+    this.applyFilter();
+  }
+
+  /*
+   * A megjelenített lista újbóli betölése a szűrt eredmények első oldalával.
+   */
+  private applyFilter(): void {
+    this.scanResult = this.filteredResults.slice(0, this.pageSize());
+  }
+
+  /*
+   * A súlyossági szint magyar megnevezése.
+   */
+  protected severityLabel(level: ErrorLevel): string {
+    return this.severityCards.find((s) => s.level === level)?.label ?? level;
   }
 
   /*

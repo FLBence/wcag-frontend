@@ -17,7 +17,7 @@ export class UserApiService {
   private baseUrl =
     (window.location.hostname === 'localhost'
       ? 'http://localhost:8080/api'
-      : `${environment.apiUrl}`) + '/auth';
+      : `${environment.apiUrl}`) + '/users';
 
   /*
    * A bejelentkezett felhasználó korábbi WCAG vizsgálatainak lekérdezése.

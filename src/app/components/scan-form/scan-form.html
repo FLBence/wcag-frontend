@@ -1,3 +1,5 @@
+<!--A komponens vizuális elrendezése és felépítése saját elképzelés alapján készült;
+ a HTML/CSS-kód kialakítása és finomítása mesterséges intelligencia közreműködésével történt az akadálymentesség elérése és megtartása érdekében -->
 <div
   class="max-w-xl mx-auto p-6 bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-100 dark:border-gray-700 mb-8 transition-colors"
 >
@@ -55,6 +57,29 @@
     }
   </form>
 </div>
+@if (isLoading() == true) {
+  <div
+    role="status"
+    class="pointer-events-none fixed top-25 right-6 z-50 w-60 flex items-start gap-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 rounded-xl shadow-lg px-3 py-2.5"
+  >
+    <svg
+      class="w-4 h-4 mt-0.5 shrink-0 text-indigo-600 dark:text-indigo-400 animate-spin motion-reduce:animate-none"
+      fill="none"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+    </svg>
+    <div>
+      <p class="text-sm font-medium text-gray-900 dark:text-gray-100">Vizsgálat folyamatban...</p>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+        A vizsgált oldaltól függően a folyamat akár fél percig is tarthat. Kérjük ne frissítse az
+        oldalt a vizsgálat folyamata közben!
+      </p>
+    </div>
+  </div>
+}
 
 @if (isAuthWindowOpen()) {
   <div

@@ -1,3 +1,5 @@
+<!--A komponens vizuális elrendezése és felépítése saját elképzelés alapján készült;
+ a HTML/CSS-kód kialakítása és finomítása mesterséges intelligencia közreműködésével történt az akadálymentesség elérése és megtartása érdekében -->
 @if (isLoading()) {
   <div class="flex justify-center items-center h-64">
     <p class="text-gray-500 dark:text-gray-400">Adatok betöltése...</p>
@@ -66,63 +68,35 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-      <div
-        class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-5 border-l-4 border-l-red-600 dark:border-l-red-500 transition-colors"
-      >
-        <p class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase">Kritikus</p>
-        <div class="flex justify-between items-baseline mt-2">
-          <span class="text-3xl font-bold text-gray-900 dark:text-gray-100">{{
-            getCountByLevel('CRITICAL')
-          }}</span>
-          <span
-            class="text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/60 px-2 py-0.5 rounded font-medium"
-            >{{ getPercentage('CRITICAL') }}%</span
-          >
-        </div>
-      </div>
-      <div
-        class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-5 border-l-4 border-l-orange-500 dark:border-l-orange-400 transition-colors"
-      >
-        <p class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase">Súlyos</p>
-        <div class="flex justify-between items-baseline mt-2">
-          <span class="text-3xl font-bold text-gray-900 dark:text-gray-100">{{
-            getCountByLevel('SERIOUS')
-          }}</span>
-          <span
-            class="text-xs text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-950/60 px-2 py-0.5 rounded font-medium"
-            >{{ getPercentage('SERIOUS') }}%</span
-          >
-        </div>
-      </div>
-      <div
-        class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-5 border-l-4 border-l-yellow-400 dark:border-l-yellow-400 transition-colors"
-      >
-        <p class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase">Közepes</p>
-        <div class="flex justify-between items-baseline mt-2">
-          <span class="text-3xl font-bold text-gray-900 dark:text-gray-100">{{
-            getCountByLevel('MODERATE')
-          }}</span>
-          <span
-            class="text-xs text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-950/60 px-2 py-0.5 rounded font-medium"
-            >{{ getPercentage('MODERATE') }}%</span
-          >
-        </div>
-      </div>
-      <div
-        class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-5 border-l-4 border-l-blue-500 dark:border-l-blue-400 transition-colors"
-      >
-        <p class="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase">Enyhe</p>
-        <div class="flex justify-between items-baseline mt-2">
-          <span class="text-3xl font-bold text-gray-900 dark:text-gray-100">{{
-            getCountByLevel('MINOR')
-          }}</span>
-          <span
-            class="text-xs text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded font-medium"
-            >{{ getPercentage('MINOR') }}%</span
-          >
-        </div>
-      </div>
+      @for (s of severityCards; track s.level) {
+        <button
+          type="button"
+          class="text-left bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-5 border-l-4 transition hover:shadow-md hover:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-sm"
+          [ngClass]="s.border"
+          [class.ring-2]="selectedSeverity() === s.level"
+          [class.ring-indigo-500]="selectedSeverity() === s.level"
+          [class.opacity-60]="selectedSeverity() !== null && selectedSeverity() !== s.level"
+          [disabled]="getCountByLevel(s.level) === 0"
+          [attr.aria-pressed]="selectedSeverity() === s.level"
+          (click)="toggleSeverity(s.level); tableScroll.scrollTop = 0"
+        >
+          <span class="block text-xs text-gray-500 dark:text-gray-400 font-medium uppercase">
+            {{ s.label }}
+          </span>
+          <span class="flex justify-between items-baseline mt-2">
+            <span class="text-3xl font-bold text-gray-900 dark:text-gray-100">{{
+              getCountByLevel(s.level)
+            }}</span>
+            <span class="text-xs px-2 py-0.5 rounded font-medium" [ngClass]="s.badge"
+              >{{ getPercentage(s.level) }}%</span
+            >
+          </span>
+        </button>
+      }
     </div>
+    <p class="sr-only" role="status">
+      {{ filteredResults.length }} találat jelenik meg a táblázatban.
+    </p>
 
     <div
       class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-6 transition-colors"
@@ -173,7 +147,11 @@
         class="max-h-[600px] overflow-y-auto overflow-x-auto bg-gray-50 dark:bg-gray-900 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-track]:mt-12 [&::-webkit-scrollbar-track]:bg-white dark:[&::-webkit-scrollbar-track]:bg-gray-800 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-gray-300 dark:[&::-webkit-scrollbar-thumb]:bg-gray-600"
         (scroll)="onTableScroll($event)"
       >
-        <table class="w-full text-left border-collapse bg-white dark:bg-gray-800">
+        <table
+          #tableScroll
+          class="w-full text-left border-collapse bg-white dark:bg-gray-800"
+          (scroll)="onTableScroll($event)"
+        >
           <thead
             class="sticky top-0 z-20 bg-gray-50 dark:bg-gray-900 border-b border-gray-100 dark:border-gray-700 shadow-xs"
           >
@@ -280,7 +258,7 @@
     @if (loadingSuggestionId() !== null) {
       <div
         role="status"
-        class="pointer-events-none fixed bottom-6 right-6 z-50 w-60 flex items-start gap-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 rounded-xl shadow-lg px-3 py-2.5"
+        class="pointer-events-none fixed top-25 right-6 z-50 w-60 flex items-start gap-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 rounded-xl shadow-lg px-3 py-2.5"
       >
         <svg
           class="w-4 h-4 mt-0.5 shrink-0 text-indigo-600 dark:text-indigo-400 animate-spin motion-reduce:animate-none"
