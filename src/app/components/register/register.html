@@ -99,7 +99,7 @@
         <button
           type="button"
           (click)="togglePasswordVisibility()"
-          class="absolute right-3 bg-transparent border-none cursor-pointer text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 flex items-center justify-center p-1 focus:outline-none"
+          class="absolute right-3 bg-transparent border-none cursor-pointer text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 flex items-center justify-center p-1 focus-visible:ring-2"
           [attr.aria-label]="isPasswordVisible() ? 'Jelszó elrejtése' : 'Jelszó mutatása'"
         >
           @if (isPasswordVisible()) {
@@ -154,12 +154,13 @@
       }
     </div>
     <div class="relative flex items-center w-full transition text-sm text-blue-600">
-      <a
+      <button
         (click)="redirectToLogin()"
         class="dark:hover:text-blue-400 hover:text-blue-800 cursor-pointer"
         title="Átirányítás a bejelentkezés felületre"
-        >Már van felhasználói fiókja? (Bejelentkezés)</a
       >
+        Már van felhasználói fiókja? (Bejelentkezés)
+      </button>
     </div>
 
     @if (successMessage()) {
