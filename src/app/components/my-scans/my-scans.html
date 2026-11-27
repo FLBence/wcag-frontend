@@ -66,6 +66,10 @@
                 [class.dark:bg-green-950]="scan.status === 'COMPLETED'"
                 [class.text-green-700]="scan.status === 'COMPLETED'"
                 [class.dark:text-green-400]="scan.status === 'COMPLETED'"
+                [class.bg-gray-100]="scan.status === 'IN_PROGRESS'"
+                [class.dark:bg-gray-950]="scan.status === 'IN_PROGRESS'"
+                [class.text-gray-700]="scan.status === 'IN_PROGRESS'"
+                [class.dark:text-gray-400]="scan.status === 'IN_PROGRESS'"
                 [class.bg-yellow-100]="scan.status === 'PENDING'"
                 [class.dark:bg-yellow-950]="scan.status === 'PENDING'"
                 [class.text-yellow-700]="scan.status === 'PENDING'"
@@ -100,6 +104,14 @@
               <span class="text-sm font-medium text-indigo-600 dark:text-indigo-400"
                 >Nincsenek megtekinthető eredmények</span
               >
+            } @else if (scan.status === 'IN_PROGRESS') {
+              <button
+                (click)="redirectToResults(scan.id)"
+                class="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition flex items-center gap-1 hover:cursor-pointer"
+                title="Eddigi eredmények megtekintése"
+              >
+                Eddigi eredmények megtekintése
+              </button>
             } @else {
               <button
                 (click)="redirectToResults(scan.id)"

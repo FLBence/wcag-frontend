@@ -188,12 +188,31 @@
                     WCAG tagek: {{ item.wcagTags }}
                   </div>
                 </td>
-                <td class="py-4 px-6 max-w-xs">
+                <td
+                  class="py-4 px-6 max-w-xs"
+                  title="Kattintson ide a teljes CCS-szelektor megjelenítéséhez / bezárásához"
+                >
                   <div class="text-gray-700 dark:text-gray-300 text-sm">{{ item.description }}</div>
-                  <div
-                    class="font-mono text-[11px] text-gray-600 dark:text-gray-300 mt-1 bg-gray-100 dark:bg-gray-900 px-1.5 py-0.5 rounded inline-block"
-                  >
-                    {{ item.targetSelector }}
+                  <div class="flex items-center justify-between">
+                    <code
+                      class="bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200 px-2 py-1 rounded text-xs max-w-xs font-mono block transition-colors"
+                      [title]="item.targetSelector"
+                      [ngClass]="{
+                        truncate: !isExpanded(item.id, 'selector'),
+                        'whitespace-normal break-all': isExpanded(item.id, 'selector'),
+                      }"
+                    >
+                      {{ item.targetSelector }}
+                    </code>
+                    <button
+                      type="button"
+                      class="text-[10px] text-gray-600 dark:text-gray-400 mt-1 ml-1 block select-none cursor-pointer"
+                      [attr.aria-expanded]="isExpanded(item.id, 'selector')"
+                      aria-label="CSS-szelektor kibontása"
+                      (click)="toggleRow(item.id, 'selector')"
+                    >
+                      {{ isExpanded(item.id, 'selector') ? '▲' : '▼' }}
+                    </button>
                   </div>
                 </td>
                 <td
@@ -205,8 +224,8 @@
                       class="bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200 px-2 py-1 rounded text-xs max-w-xs font-mono block transition-colors"
                       [title]="item.htmlElement"
                       [ngClass]="{
-                        truncate: !isExpanded(item.id),
-                        'whitespace-normal break-all': isExpanded(item.id),
+                        truncate: !isExpanded(item.id, 'html'),
+                        'whitespace-normal break-all': isExpanded(item.id, 'html'),
                       }"
                     >
                       {{ item.htmlElement }}
@@ -214,11 +233,11 @@
                     <button
                       type="button"
                       class="text-[10px] text-gray-600 dark:text-gray-400 mt-1 ml-1 block select-none cursor-pointer"
-                      [attr.aria-expanded]="isExpanded(item.id)"
+                      [attr.aria-expanded]="isExpanded(item.id, 'html')"
                       aria-label="Kódrészlet kibontása"
-                      (click)="toggleRow(item.id)"
+                      (click)="toggleRow(item.id, 'html')"
                     >
-                      {{ isExpanded(item.id) ? '▲' : '▼' }}
+                      {{ isExpanded(item.id, 'html') ? '▲' : '▼' }}
                     </button>
                   </div>
                 </td>

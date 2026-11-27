@@ -57,7 +57,7 @@ export class ScanApiService {
   /*
    * A WCAG-vizsgálat állapotának rendszeres lekérdezése.
    *
-   * Másodpercenként lekéri a vizsgálat aktuális állapotát,
+   * Megadott időközönként (3mp) lekéri a vizsgálat aktuális állapotát,
    * és addig folytatja az ellenőrzést, amíg a vizsgálat PENDING vagy IN_PROGRESS állapotban van.
    * A befejező állapotot még továbbítja, majd lezárja a folyamatot.
    *

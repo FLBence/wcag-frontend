@@ -33,7 +33,7 @@ export class ScanResults implements OnInit {
   private pageSize = signal(15);
   protected isLoading = signal(true);
   protected errorMessage = signal('');
-  private expandedRowIds = new Set<number>();
+  private expandedItemIds = new Set<string>();
   protected loadingSuggestionId = signal<number | null>(null);
   protected suggestion = signal<AiSuggestionDto | null>(null);
   protected suggestionError = signal<string | null>(null);
@@ -203,16 +203,17 @@ export class ScanResults implements OnInit {
   /*
    * A megadott táblázatsor kinyitott állapotának váltása.
    */
-  toggleRow(id: number): void {
-    if (this.expandedRowIds.has(id)) this.expandedRowIds.delete(id);
-    else this.expandedRowIds.add(id);
+  toggleRow(id: number, column: string): void {
+    const item = `${id}-${column}`;
+    if (this.expandedItemIds.has(item)) this.expandedItemIds.delete(item);
+    else this.expandedItemIds.add(item);
   }
 
   /*
    * Annak ellenőrzése, hogy a megadott táblázatsor ki van-e nyitva.
    */
-  isExpanded(id: number): boolean {
-    return this.expandedRowIds.has(id);
+  isExpanded(id: number, column: string): boolean {
+    return this.expandedItemIds.has(`${id}-${column}`);
   }
 
   /*
